@@ -1,0 +1,33 @@
+# Core dependencies (Python 3.13 compatible)
+numpy>=2.1
+pandas>=2.2
+opencv-python>=4.10
+scikit-image>=0.22
+Pillow>=10.4
+
+# Machine Learning - Classical
+scikit-learn>=1.5
+scipy>=1.13
+joblib>=1.3
+
+# Deep Learning (PyTorch)
+# CPU build by default; install CUDA-specific wheels separately if needed
+torch>=2.3
+torchvision>=0.18
+
+# Feature Extraction
+# mahotas==1.4.13  # Optional - requires C++ compiler, using alternative features
+
+# Visualization & Explainability
+matplotlib>=3.9
+seaborn>=0.13
+plotly>=5.24
+
+# Web Framework
+Flask>=3.0
+Flask-CORS>=4.0.0
+werkzeug>=3.0
+
+# Utilities
+tqdm>=4.66
+python-dotenv>=1.0.0

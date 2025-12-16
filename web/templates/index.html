@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chest X-ray Disease Detection System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-x-ray"></i>
+                    <h1>Chest X-ray Disease Detection System</h1>
+                </div>
+                <div class="subtitle">
+                    <p>Early Detection of Chest Diseases Using Classical + Deep Vision Pipeline</p>
+                    <p class="authors">Ibrahim Zahid | Sohaib Ahmad | Muhammad Nouman</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="upload">
+                <i class="fas fa-upload"></i> Upload & Predict
+            </button>
+            <button class="tab-btn" data-tab="preprocessing">
+                <i class="fas fa-sliders-h"></i> Module 1: Preprocessing
+            </button>
+            <button class="tab-btn" data-tab="filters">
+                <i class="fas fa-filter"></i> Custom Filters
+            </button>
+            <button class="tab-btn" data-tab="classical">
+                <i class="fas fa-chart-bar"></i> Module 2: Classical ML
+            </button>
+            <button class="tab-btn" data-tab="deep">
+                <i class="fas fa-brain"></i> Module 3: Deep Learning
+            </button>
+            <button class="tab-btn" data-tab="explainability">
+                <i class="fas fa-lightbulb"></i> Explainability
+            </button>
+            <button class="tab-btn" data-tab="compare">
+                <i class="fas fa-balance-scale"></i> Compare Models
+            </button>
+            <button class="tab-btn" data-tab="results-gallery">
+                <i class="fas fa-images"></i> Results Gallery
+            </button>
+            <button class="tab-btn" data-tab="about">
+                <i class="fas fa-info-circle"></i> About
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Upload Tab -->
+            <div id="upload-tab" class="tab-content active">
+                <div class="upload-section">
+                    <h2><i class="fas fa-cloud-upload-alt"></i> Upload Chest X-ray Image</h2>
+
+                    <div class="upload-area" id="upload-area">
+                        <i class="fas fa-file-medical"></i>
+                        <p>Drag & Drop your X-ray image here</p>
+                        <p>or</p>
+                        <label for="file-input" class="btn btn-primary">
+                            <i class="fas fa-folder-open"></i> Browse Files
+                        </label>
+                        <input type="file" id="file-input" accept=".png,.jpg,.jpeg" style="display: none;">
+                        <p class="file-info">Supported formats: PNG, JPG, JPEG (Max: 16MB)</p>
+                    </div>
+
+                    <div id="image-preview" class="image-preview" style="display: none;">
+                        <h3>Uploaded Image</h3>
+                        <img id="preview-img" alt="Uploaded X-ray">
+                        <div class="image-info" id="image-info"></div>
+                    </div>
+
+                    <div class="action-buttons" id="action-buttons" style="display: none;">
+                        <button class="btn btn-success" id="predict-btn">
+                            <i class="fas fa-magic"></i> Predict with Deep Learning
+                        </button>
+                        <div class="classical-ml-section">
+                            <label for="classical-model-select">Classical Model:</label>
+                            <select id="classical-model-select" class="model-select">
+                                <option value="svm">SVM</option>
+                                <option value="random_forest">Random Forest</option>
+                                <option value="knn">k-NN</option>
+                            </select>
+                            <button class="btn btn-info" id="predict-classical-btn">
+                                <i class="fas fa-calculator"></i> Predict with Classical ML
+                            </button>
+                        </div>
+                        <button class="btn btn-warning" id="compare-btn">
+                            <i class="fas fa-balance-scale"></i> Compare Both Models
+                        </button>
+                    </div>
+
+                    <div id="prediction-results" class="results-section" style="display: none;">
+                        <h3><i class="fas fa-chart-pie"></i> Prediction Results</h3>
+                        <div id="results-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preprocessing Tab -->
+            <div id="preprocessing-tab" class="tab-content">
+                <h2><i class="fas fa-sliders-h"></i> Module 1: Image Preprocessing Pipeline</h2>
+                <p class="description">
+                    Low-level vision operations including noise modeling, restoration, contrast enhancement,
+                    edge detection, and lung field segmentation.
+                </p>
+
+                <div class="preprocessing-section">
+                    <div class="pipeline-controls">
+                        <label for="pipeline-select" style="margin-right: 1rem; font-weight: 600;">Select
+                            Pipeline:</label>
+                        <select id="pipeline-select" class="model-select">
+                            <option value="complete">Complete Pipeline</option>
+                            <option value="denoise">Denoise Only</option>
+                            <option value="enhance">Enhance Only</option>
+                            <option value="edge">Edge Detection</option>
+                        </select>
+
+                        <label style="margin-left: 2rem; margin-right: 0.5rem;">
+                            <input type="checkbox" id="save-pipeline-results" checked> Save Results
+                        </label>
+                    </div>
+
+                    <button class="btn btn-primary" id="preprocess-btn" disabled>
+                        <i class="fas fa-cogs"></i> Run Preprocessing Pipeline
+                    </button>
+
+                    <div id="preprocessing-results" class="grid-results"></div>
+                </div>
+            </div>
+
+            <!-- Custom Filters Tab -->
+            <div id="filters-tab" class="tab-content">
+                <h2><i class="fas fa-filter"></i> Interactive Filter Selection</h2>
+                <p class="description">
+                    Apply filters according to your requirements. Select filters, configure parameters,
+                    and build custom preprocessing pipelines.
+                </p>
+
+                <div class="filters-section">
+                    <!-- Preset Buttons -->
+                    <div class="preset-section">
+                        <h3><i class="fas fa-magic"></i> Quick Presets</h3>
+                        <div class="button-group">
+                            <button class="btn btn-preset" id="preset-medical" disabled>
+                                <i class="fas fa-heartbeat"></i> Medical Enhancement
+                            </button>
+                            <button class="btn btn-preset" id="preset-edge" disabled>
+                                <i class="fas fa-draw-polygon"></i> Edge Detection
+                            </button>
+                            <button class="btn btn-preset" id="preset-denoise" disabled>
+                                <i class="fas fa-broom"></i> Aggressive Denoise
+                            </button>
+                            <button class="btn btn-preset" id="preset-minimal" disabled>
+                                <i class="fas fa-compress"></i> Minimal Processing
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Filter Builder -->
+                    <div class="custom-filters-section">
+                        <h3><i class="fas fa-tools"></i> Build Custom Pipeline</h3>
+
+                        <div class="filter-selector">
+                            <label for="filter-select">Add Filter:</label>
+                            <select id="filter-select">
+                                <option value="">-- Select a filter --</option>
+                            </select>
+                            <button class="btn btn-sm btn-info" id="add-filter-btn">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+
+                        <div id="selected-filters" class="selected-filters">
+                            <h4>Your Pipeline:</h4>
+                            <div id="filter-list" class="filter-list">
+                                <p class="empty-message">No filters selected. Add filters to build your pipeline.</p>
+                            </div>
+                        </div>
+
+                        <div class="button-group">
+                            <button class="btn btn-success" id="apply-custom-filters-btn" disabled>
+                                <i class="fas fa-play"></i> Apply Custom Pipeline
+                            </button>
+                            <button class="btn btn-secondary" id="clear-filters-btn">
+                                <i class="fas fa-trash"></i> Clear All
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Results -->
+                    <div id="filter-results" class="filter-results"></div>
+                </div>
+            </div>
+
+            <!-- Classical ML Tab -->
+            <div id="classical-tab" class="tab-content">
+                <h2><i class="fas fa-chart-bar"></i> Module 2: Classical Machine Learning</h2>
+                <p class="description">
+                    Mid-level vision using texture (GLCM, LBP), shape (Hu moments), and statistical features
+                    with traditional ML classifiers (SVM, Random Forest, k-NN).
+                </p>
+
+                <div class="classical-section">
+                    <div class="classical-ml-section" style="margin-bottom: 1.5rem;">
+                        <label for="classical-tab-model-select" style="margin-right: 1rem; font-weight: 600;">Select
+                            Model:</label>
+                        <select id="classical-tab-model-select" class="model-select">
+                            <option value="svm">SVM</option>
+                            <option value="random_forest">Random Forest</option>
+                            <option value="knn">k-NN</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-info" id="classical-predict-btn" disabled>
+                        <i class="fas fa-play"></i> Classify with Classical ML
+                    </button>
+
+                    <div id="classical-results" class="results-section"></div>
+                </div>
+            </div>
+
+            <!-- Deep Learning Tab -->
+            <div id="deep-tab" class="tab-content">
+                <h2><i class="fas fa-brain"></i> Module 3: Deep Learning</h2>
+                <p class="description">
+                    Advanced vision using CNN architectures (DenseNet, ResNet, EfficientNet) with
+                    transfer learning and data augmentation.
+                </p>
+
+                <div class="deep-section">
+                    <div style="margin-bottom: 1rem;">
+                        <label for="deep-model-select" style="margin-right: 1rem; font-weight: 600;">Select
+                            Model:</label>
+                        <select id="deep-model-select" class="model-select">
+                            <option value="densenet121">DenseNet121</option>
+                            <option value="lightweight_cnn">Lightweight CNN</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-success" id="deep-predict-btn" disabled>
+                        <i class="fas fa-play"></i> Classify with Deep Learning
+                    </button>
+
+                    <div id="deep-results" class="results-section"></div>
+                </div>
+            </div>
+
+            <!-- Explainability Tab -->
+            <div id="explainability-tab" class="tab-content">
+                <h2><i class="fas fa-lightbulb"></i> Model Explainability</h2>
+                <p class="description">
+                    Visualize what the deep learning model is focusing on using Grad-CAM and Saliency Maps
+                    to build trust and understand model decisions.
+                </p>
+
+                <div class="explainability-section">
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="gradcam-btn" disabled>
+                            <i class="fas fa-fire"></i> Generate Grad-CAM
+                        </button>
+                        <button class="btn btn-info" id="saliency-btn" disabled>
+                            <i class="fas fa-eye"></i> Generate Saliency Map
+                        </button>
+                    </div>
+
+                    <div id="explainability-results" class="grid-results"></div>
+                </div>
+            </div>
+
+            <!-- Compare Tab -->
+            <div id="compare-tab" class="tab-content">
+                <h2><i class="fas fa-balance-scale"></i> Model Comparison</h2>
+                <p class="description">
+                    Compare predictions and performance between classical machine learning and
+                    deep learning approaches on the same image.
+                </p>
+
+                <div class="compare-section">
+                    <button class="btn btn-warning" id="compare-models-btn" disabled>
+                        <i class="fas fa-sync"></i> Compare Models
+                    </button>
+
+                    <div id="compare-results" class="comparison-grid"></div>
+                </div>
+            </div>
+
+            <!-- Results Gallery Tab -->
+            <div id="results-gallery-tab" class="tab-content">
+                <h2><i class="fas fa-images"></i> Results Gallery</h2>
+                <p class="description">
+                    View all generated visualizations, plots, and results from model training and evaluation.
+                </p>
+
+                <div class="gallery-section">
+                    <div class="gallery-controls">
+                        <button class="btn btn-primary" id="refresh-gallery-btn">
+                            <i class="fas fa-sync-alt"></i> Refresh Gallery
+                        </button>
+                        <select id="gallery-filter" class="model-select">
+                            <option value="all">All Images</option>
+                            <option value="confusion">Confusion Matrices</option>
+                            <option value="roc">ROC Curves</option>
+                            <option value="comparison">Model Comparisons</option>
+                            <option value="gradcam">Grad-CAM Visualizations</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div id="gallery-grid" class="gallery-grid">
+                        <p style="text-align: center; color: #6b7280; padding: 2rem;">
+                            <i class="fas fa-spinner fa-spin"></i> Loading images...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Tab -->
+            <div id="about-tab" class="tab-content">
+                <h2><i class="fas fa-info-circle"></i> About the Project</h2>
+
+                <div class="about-section">
+                    <div class="card">
+                        <h3><i class="fas fa-bullseye"></i> Project Overview</h3>
+                        <p>
+                            This is a comprehensive computer vision system for early detection of chest diseases
+                            from X-ray images. The project implements a complete modular pipeline covering:
+                        </p>
+                        <ul>
+                            <li><strong>Module 1:</strong> Low-level image processing (preprocessing, noise handling,
+                                enhancement)</li>
+                            <li><strong>Module 2:</strong> Classical feature extraction and machine learning</li>
+                            <li><strong>Module 3:</strong> Deep learning with CNNs and explainability</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-database"></i> Dataset</h3>
+                        <p>
+                            The system classifies chest X-rays into three categories:
+                        </p>
+                        <ul>
+                            <li><strong>NORMAL:</strong> Healthy chest X-rays</li>
+                            <li><strong>BAC_PNEUMONIA:</strong> Bacterial pneumonia</li>
+                            <li><strong>VIR_PNEUMONIA:</strong> Viral pneumonia</li>
+                        </ul>
+                        <div id="dataset-stats"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-users"></i> Team Members</h3>
+                        <ul>
+                            <li><strong>22F-8790</strong> - Ibrahim Zahid</li>
+                            <li><strong>22F-3302</strong> - Sohaib Ahmad</li>
+                            <li><strong>22F-3428</strong> - Muhammad Nouman</li>
+                        </ul>
+                        <p><strong>Section:</strong> BCS-7C/7F</p>
+                        <p><strong>Instructor:</strong> Mr. Shahbaz Ayaz</p>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-cogs"></i> Technical Stack</h3>
+                        <ul>
+                            <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript</li>
+                            <li><strong>Backend:</strong> Python, Flask</li>
+                            <li><strong>Classical ML:</strong> Scikit-learn, OpenCV, Scikit-image</li>
+                            <li><strong>Deep Learning:</strong> PyTorch, TorchVision</li>
+                            <li><strong>Visualization:</strong> Matplotlib, Seaborn</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-check-circle"></i> Key Features</h3>
+                        <ul>
+                            <li>Comprehensive preprocessing pipeline with multiple filters</li>
+                            <li>Classical feature extraction (texture, shape, statistical)</li>
+                            <li>Multiple ML classifiers (SVM, Random Forest, k-NN)</li>
+                            <li>Deep learning with transfer learning</li>
+                            <li>Model explainability (Grad-CAM, Saliency Maps)</li>
+                            <li>Side-by-side model comparison</li>
+                            <li>Interactive web interface</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p id="loading-text">Processing...</p>
+        </div>
+
+        <!-- Gallery Modal -->
+        <div id="gallery-modal" class="gallery-modal" onclick="closeGalleryModal()">
+            <div class="gallery-modal-content" onclick="event.stopPropagation()">
+                <button class="gallery-modal-close" onclick="closeGalleryModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <img id="gallery-modal-img" src="" alt="Full size image">
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Chest X-ray Disease Detection System | Computer Vision Project</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>
